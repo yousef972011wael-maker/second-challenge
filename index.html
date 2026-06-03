@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحدي الثواني</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="particlesCanvas"></canvas>
+<canvas id="confettiCanvas"></canvas>
+
+<div id="scoreHeader" class="score-header">
+  <div class="score-header-main">
+    <span class="score-header-total">🏆 <span id="totalScoreDisplay">0</span></span>
+    <button id="scoreToggleBtn" class="score-toggle-btn">▼ الأقسام</button>
+  </div>
+  <div id="scoreBreakdown" class="score-breakdown"></div>
+</div>
+
+<div class="container">
+
+  <!-- ADMIN PASSWORD OVERLAY -->
+  <div id="adminPasswordOverlay" class="admin-pw-overlay" style="display:none">
+    <div class="admin-pw-modal">
+      <span class="admin-pw-icon">🔒</span>
+      <h3 class="admin-pw-title">لوحة التحكم</h3>
+      <p class="admin-pw-sub">يرجى إدخال كلمة المرور</p>
+      <input type="password" id="adminPasswordInput" class="form-input" placeholder="كلمة المرور" autocomplete="off">
+      <div class="admin-pw-buttons">
+        <button id="adminPwSubmit" class="btn-glow" style="font-size:0.9rem;padding:10px 30px">دخول</button>
+        <button id="adminPwCancel" class="btn-secondary" style="font-size:0.9rem;padding:10px 30px">إلغاء</button>
+      </div>
+      <span id="adminPwError" class="admin-pw-error" style="display:none">❌ كلمة المرور خاطئة</span>
+    </div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <section id="homeScreen" class="screen active">
+    <div class="home-content">
+      <h1 class="main-title">
+        <span class="title-line">تحدي</span>
+        <span class="title-line highlight">الثواني</span>
+      </h1>
+      <p class="subtitle">اختبر ثقافتك في 30 ثانية فقط!</p>
+
+      <div class="categories-grid">
+        <div class="category-card" data-category="football">
+          <span class="cat-icon">⚽</span>
+          <span class="cat-name">كرة القدم</span>
+        </div>
+        <div class="category-card" data-category="cinema">
+          <span class="cat-icon">🎬</span>
+          <span class="cat-name">السينما</span>
+        </div>
+        <div class="category-card" data-category="science">
+          <span class="cat-icon">⚛️</span>
+          <span class="cat-name">العلوم</span>
+        </div>
+        <div class="category-card" data-category="gaming">
+          <span class="cat-icon">🎮</span>
+          <span class="cat-name">ألعاب الفيديو</span>
+        </div>
+        <div class="category-card" data-category="geography">
+          <span class="cat-icon">🌍</span>
+          <span class="cat-name">جغرافيا وتاريخ</span>
+        </div>
+        <div class="category-card" data-category="mixed">
+          <span class="cat-icon">🔥</span>
+          <span class="cat-name">تحدي مختلط</span>
+        </div>
+      </div>
+
+      <button id="startBtn" class="btn-glow">ابدأ التحدي</button>
+
+      <button id="enterShopBtn" class="btn-shop">
+        <span class="btn-shop-icon">🏪</span>
+        <span class="btn-shop-text">المتجر</span>
+        <span class="btn-shop-arrow">←</span>
+      </button>
+
+      <div class="high-score-badge">
+        🏆 أعلى نتيجة: <span id="highScoreDisplay">0</span>
+      </div>
+
+      <button id="adminPageBtn" class="btn-admin-link">⚙️ لوحة التحكم</button>
+    </div>
+
+    <!-- ===== FEEDBACK SECTION ===== -->
+    <div class="feedback-section">
+      <div class="feedback-header">
+        <span class="feedback-icon">💬</span>
+        <h2 class="feedback-title">التقييمات والشكاوي والاقتراحات</h2>
+      </div>
+
+      <form id="feedbackForm" class="feedback-form">
+        <div class="form-group">
+          <label class="form-label">الاسم</label>
+          <input type="text" id="feedbackName" class="form-input" placeholder="اسمك" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">نوع الرسالة</label>
+          <div class="form-radio-group">
+            <label class="form-radio">
+              <input type="radio" name="msgType" value="suggestion" checked>
+              <span>💡 اقتراح</span>
+            </label>
+            <label class="form-radio">
+              <input type="radio" name="msgType" value="complaint">
+              <span>⚠️ شكوى</span>
+            </label>
+            <label class="form-radio">
+              <input type="radio" name="msgType" value="review">
+              <span>⭐ تقييم</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">الموضوع</label>
+          <textarea id="feedbackMessage" class="form-textarea" rows="4" placeholder="اكتب رسالتك هنا..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit-feedback">إرسال 📨</button>
+      </form>
+    </div>
+
+    <!-- ===== REVIEWS DISPLAY ===== -->
+    <div class="reviews-section">
+      <div class="reviews-header">
+        <span class="reviews-icon">⭐</span>
+        <h2 class="reviews-title">آراء المستخدمين</h2>
+      </div>
+      <div class="feedbacks-display" id="feedbacksDisplay">
+        <div id="feedbacksList"></div>
+      </div>
+    </div>
+
+    <!-- ===== SOCIAL & FOOTER ===== -->
+    <footer class="site-footer">
+      <div class="footer-social">
+        <a id="footerWhatsapp" href="#" target="_blank" rel="noopener" class="social-link social-whatsapp" title="واتساب">
+          <span class="social-icon">💬</span>
+          <span class="social-name">واتساب</span>
+        </a>
+        <a id="footerDiscord" href="#" target="_blank" rel="noopener" class="social-link social-discord" title="ديسكورد">
+          <span class="social-icon">🎧</span>
+          <span class="social-name">ديسكورد</span>
+        </a>
+        <a id="footerYoutube" href="#" target="_blank" rel="noopener" class="social-link social-youtube" title="يوتيوب">
+          <span class="social-icon">📺</span>
+          <span class="social-name">يوتيوب</span>
+        </a>
+      </div>
+      <div class="footer-copyright">
+        <span>© جميع الحقوق محفوظة</span>
+        <span class="footer-made">Made by Yousef Wael</span>
+      </div>
+    </footer>
+  </section>
+
+  <!-- QUIZ SCREEN -->
+  <section id="quizScreen" class="screen">
+    <div class="quiz-header">
+      <div class="quiz-info">
+        <span id="categoryLabel" class="category-label">القسم</span>
+        <span id="questionCounter" class="question-counter">1 / 10</span>
+      </div>
+      <div class="score-display">
+        <span class="score-icon">⭐</span>
+        <span id="currentScore">0</span>
+      </div>
+    </div>
+
+    <div class="timer-container">
+      <div id="timerBar" class="timer-bar"></div>
+      <span id="timerText" class="timer-text">30</span>
+    </div>
+
+    <div id="questionBox" class="question-box fade-in">
+      <p id="questionText">السؤال هنا</p>
+    </div>
+
+    <div class="options-grid">
+      <button class="option-btn" data-index="0">أ</button>
+      <button class="option-btn" data-index="1">ب</button>
+      <button class="option-btn" data-index="2">ج</button>
+      <button class="option-btn" data-index="3">د</button>
+    </div>
+
+    <div class="progress-dots" id="progressDots"></div>
+  </section>
+
+  <!-- RESULT SCREEN -->
+  <section id="resultScreen" class="screen">
+    <div class="result-content">
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <h2 class="result-title" id="resultTitle">أحسنت!</h2>
+      <p class="result-subtitle" id="resultSubtitle">لقد أنهيت التحدي</p>
+
+      <div class="score-final">
+        <span class="score-label">نقاطك</span>
+        <span class="score-value" id="finalScore">0</span>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <span class="stat-num" id="correctCount">0</span>
+          <span class="stat-label">صحيحة</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num" id="wrongCount">0</span>
+          <span class="stat-label">خاطئة</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num" id="accuracyPct">0%</span>
+          <span class="stat-label">دقة</span>
+        </div>
+      </div>
+
+      <div class="result-buttons">
+        <button id="replayBtn" class="btn-glow">🔄 إعادة اللعب</button>
+        <button id="shareBtn" class="btn-secondary">📤 مشاركة النتيجة</button>
+        <button id="homeBtn" class="btn-secondary">🏠 الرئيسية</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN SCREEN -->
+  <section id="adminScreen" class="screen">
+    <div class="admin-content">
+      <div class="admin-header">
+        <button id="adminBackBtn" class="btn-small">← رجوع</button>
+        <h2 class="admin-title">⚙️ لوحة التحكم</h2>
+        <span class="admin-badge" id="adminMsgCount">0</span>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="messages">📩 الرسائل</button>
+        <button class="admin-tab" data-tab="users">👥 المستخدمين</button>
+        <button class="admin-tab" data-tab="settings">⚙️ الإعدادات</button>
+      </div>
+
+      <div id="adminMessages" class="admin-panel active">
+        <div class="admin-search">
+          <input type="text" id="adminSearch" class="form-input" placeholder="🔍 بحث في الرسائل...">
+        </div>
+        <div id="adminMessagesList" class="admin-msg-list"></div>
+      </div>
+
+      <div id="adminUsers" class="admin-panel">
+        <div class="admin-stats-grid">
+          <div class="admin-stat-card">
+            <span class="admin-stat-num" id="statTotalMsgs">0</span>
+            <span class="admin-stat-label">إجمالي الرسائل</span>
+          </div>
+          <div class="admin-stat-card">
+            <span class="admin-stat-num" id="statSuggestions">0</span>
+            <span class="admin-stat-label">اقتراحات</span>
+          </div>
+          <div class="admin-stat-card">
+            <span class="admin-stat-num" id="statComplaints">0</span>
+            <span class="admin-stat-label">شكاوي</span>
+          </div>
+          <div class="admin-stat-card">
+            <span class="admin-stat-num" id="statReviews">0</span>
+            <span class="admin-stat-label">تقييمات</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="adminSettings" class="admin-panel admin-settings">
+        <h3 class="admin-section-title">🎨 تخصيص الموقع</h3>
+
+        <div class="settings-group">
+          <label class="form-label">عنوان الموقع الرئيسي</label>
+          <input type="text" id="setTitle" class="form-input" value="تحدي الثواني">
+        </div>
+
+        <div class="settings-group">
+          <label class="form-label">النص الفرعي</label>
+          <input type="text" id="setSubtitle" class="form-input" value="اختبر ثقافتك في 30 ثانية فقط!">
+        </div>
+
+        <div class="settings-group">
+          <label class="form-label">لون الخلفية</label>
+          <input type="color" id="setBgColor" class="form-color" value="#FEFDF6">
+        </div>
+
+        <div class="settings-group">
+          <label class="form-label">اللون الأساسي (الليموني)</label>
+          <input type="color" id="setAccent" class="form-color" value="#C6FF00">
+        </div>
+
+        <div class="settings-group">
+          <label class="form-label">اللون الذهبي</label>
+          <input type="color" id="setGold" class="form-color" value="#F5A623">
+        </div>
+
+        <div class="settings-group">
+          <label class="form-label">عدد الأسئلة لكل لعبة</label>
+          <input type="number" id="setQuestionsCount" class="form-input" min="5" max="20" value="10">
+        </div>
+
+        <div class="settings-group">
+          <label class="form-label">وقت التحدي (بالثواني)</label>
+          <input type="number" id="setTimer" class="form-input" min="10" max="120" value="30">
+        </div>
+
+        <hr class="settings-divider">
+
+        <h3 class="admin-section-title">🔗 روابط التواصل</h3>
+
+        <div class="settings-group">
+          <label class="form-label">رقم الواتساب (مع مفتاح الدولة)</label>
+          <input type="text" id="setWhatsapp" class="form-input" placeholder="مثال: 201234567890">
+        </div>
+
+        <div class="settings-group">
+          <label class="form-label">كود سيرفر ديسكورد</label>
+          <input type="text" id="setDiscord" class="form-input" placeholder="مثال: XxYyZz123">
+        </div>
+
+        <div class="settings-group">
+          <label class="form-label">يوزر نيم يوتيوب</label>
+          <input type="text" id="setYoutube" class="form-input" placeholder="مثال: YourChannel">
+        </div>
+
+        <button id="saveSettingsBtn" class="btn-submit-feedback" style="margin-top:10px">💾 حفظ الإعدادات</button>
+        <button id="resetSettingsBtn" class="btn-secondary" style="width:100%;margin-top:8px;font-family:inherit">🔄 استعادة الإعدادات الافتراضية</button>
+
+        <hr class="settings-divider">
+
+        <h3 class="admin-section-title">⚠️ خطير</h3>
+        <div class="settings-danger">
+          <p>مسح جميع البيانات المحفوظة (النقاط، القطع، الرسائل)</p>
+          <button id="dangerClearData" class="btn-danger">🗑️ مسح كل البيانات</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOP SCREEN -->
+  <section id="shopScreen" class="screen">
+    <div class="shop-content">
+      <div class="shop-header">
+        <button id="shopBackBtn" class="btn-small">← رجوع</button>
+        <div class="shop-title-group">
+          <span class="shop-overline">THE SHOP</span>
+          <h2 class="shop-title">🏪 المتجر</h2>
+        </div>
+        <div class="shop-balance">⭐ <span id="shopPointsDisplay">0</span></div>
+      </div>
+
+      <p class="shop-subtitle">🗝️ اجمع القطع لبناء الكأس 🏆</p>
+
+      <div class="trophy-wrapper">
+        <canvas id="trophyCanvas" width="300" height="380"></canvas>
+        <div id="trophyCompleteOverlay" class="trophy-complete-overlay" style="display:none">
+          <span class="trophy-win-icon">🏆</span>
+          <span class="trophy-win-text">أكملت الكأس! 🎉</span>
+          <button id="restartPuzzleBtn" class="btn-restart-puzzle">🔄 إعادة اللغز</button>
+        </div>
+        <div id="purchaseToast" class="purchase-toast" style="display:none">
+          <span class="toast-icon">🎉</span>
+          <span class="toast-text">مبروك!</span>
+          <span class="toast-sub">استمر لتنهي الصورة 💪</span>
+        </div>
+      </div>
+
+      <div id="pieceInfo" class="piece-info">
+        <span class="piece-info-text">👆 اختر قطعة من الكأس</span>
+      </div>
+      <button id="buyBtn" class="btn-buy" style="display:none">💎 شراء</button>
+
+      <div class="trophy-progress">
+        <span id="piecesOwned">0</span> / <span id="totalPiecesDisplay">50</span> قطعة
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
